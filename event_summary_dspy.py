@@ -11,7 +11,7 @@ import logging
 import json
 from typing import List, Dict, Any
 from pydantic import BaseModel, Field
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from dotenv import load_dotenv
 
 # 加载环境变量
@@ -24,17 +24,17 @@ logging.getLogger("dspy.adapters.json_adapter").setLevel(logging.ERROR)
 
 class Settings(BaseSettings):
     """应用配置类，从环境变量读取配置"""
-    
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False
+    )
+
     # DSPy配置
     dspy_model: str = Field(default="openai/qwen3-4b-instruct", alias="DSPY_MODEL")
     dspy_api_key: str = Field(default="empty", alias="DSPY_API_KEY")
     dspy_api_base: str = Field(default="http://192.168.12.225:8583/v1", alias="DSPY_API_BASE")
-    
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        case_sensitive = False
-        extra = "ignore"  # 忽略额外的字段
 
 
 # 实例化配置

@@ -5,6 +5,7 @@
 import sys
 import logging
 from dotenv import load_dotenv
+from pydantic_settings import SettingsConfigDict
 
 # 加载环境变量
 load_dotenv()
@@ -26,13 +27,16 @@ def test_redis():
         from pydantic import Field
 
         class Settings(BaseSettings):
+            model_config = SettingsConfigDict(
+                env_file=".env",
+                extra="ignore",
+                case_sensitive=False
+            )
+
             redis_host: str = Field(default="192.168.12.223", alias="REDIS_HOST")
             redis_port: int = Field(default=6379, alias="REDIS_PORT")
             redis_password: str = Field(default="ef89Gc0081", alias="REDIS_PASSWORD")
             redis_db: int = Field(default=1, alias="REDIS_DB")
-
-            class Config:
-                env_file = ".env"
 
         settings = Settings()
         redis_service = init_redis_service(
@@ -62,14 +66,17 @@ def test_elasticsearch():
         from pydantic import Field
 
         class Settings(BaseSettings):
+            model_config = SettingsConfigDict(
+                env_file=".env",
+                extra="ignore",
+                case_sensitive=False
+            )
+
             es_hosts: str = Field(
                 default="http://192.168.12.220:19200",
                 alias="ES_HOSTS"
             )
             es_index: str = Field(default="warning_events_test", alias="ES_INDEX")
-
-            class Config:
-                env_file = ".env"
 
         settings = Settings()
         es_hosts = [host.strip() for host in settings.es_hosts.split(',')]

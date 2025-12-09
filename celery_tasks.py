@@ -5,7 +5,7 @@ import logging
 from celery import Task
 from celery.schedules import crontab
 from celery_app import celery_app
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 from dotenv import load_dotenv
 
@@ -22,6 +22,13 @@ load_dotenv()
 
 class Settings(BaseSettings):
     """应用配置"""
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",  # 忽略未定义的额外字段
+        case_sensitive=False
+    )
+
     # Kafka配置
     kafka_clusters: str = Field(
         default="192.168.12.221:19092,192.168.12.222:19092,192.168.12.223:19092",
@@ -60,10 +67,6 @@ class Settings(BaseSettings):
         default="http://192.168.12.225:8511",
         alias="TIME_STANDARDIZATION_URL"
     )
-
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
 
 
 settings = Settings()

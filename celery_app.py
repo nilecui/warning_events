@@ -2,7 +2,7 @@
 Celery应用配置
 """
 from celery import Celery
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 from dotenv import load_dotenv
 
@@ -12,6 +12,13 @@ load_dotenv()
 
 class CelerySettings(BaseSettings):
     """Celery配置"""
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",  # 忽略未定义的额外字段
+        case_sensitive=False
+    )
+
     # Redis配置（用作Celery broker和backend）
     redis_host: str = Field(default="192.168.12.223", alias="REDIS_HOST")
     redis_port: int = Field(default=6379, alias="REDIS_PORT")
@@ -22,10 +29,6 @@ class CelerySettings(BaseSettings):
     celery_broker_url: str = Field(default="", alias="CELERY_BROKER_URL")
     celery_result_backend: str = Field(default="", alias="CELERY_RESULT_BACKEND")
     celery_timezone: str = Field(default="Asia/Shanghai", alias="CELERY_TIMEZONE")
-
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
 
 
 # 实例化配置

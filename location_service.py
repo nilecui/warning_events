@@ -4,7 +4,7 @@
 import dspy
 import logging
 from typing import Optional
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from dotenv import load_dotenv
 from pydantic import Field
 
@@ -15,14 +15,17 @@ logger = logging.getLogger(__name__)
 
 class Settings(BaseSettings):
     """DSPy配置"""
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False
+    )
+
     dspy_model: str = Field(default="openai/qwen3-4b-instruct", alias="DSPY_MODEL")
     dspy_api_key: str = Field(default="empty", alias="DSPY_API_KEY")
     dspy_api_base: str = Field(default="http://192.168.12.225:8583/v1", alias="DSPY_API_BASE")
     dspy_temperature: float = Field(default=0.2, alias="DSPY_TEMPERATURE")
-
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
 
 
 # 配置DSPy
