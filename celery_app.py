@@ -76,5 +76,5 @@ celery_app.conf.update(
     beat_schedule_filename="celerybeat-schedule",
 )
 
-# 自动发现任务模块
-celery_app.autodiscover_tasks(["celery_tasks"])
+# 注意: 任务在 celery_tasks.py 中定义，该文件会导入 celery_app
+# 不需要使用 autodiscover_tasks，因为任务文件会直接导入并注册
