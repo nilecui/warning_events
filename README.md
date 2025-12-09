@@ -104,24 +104,37 @@ TIME_STANDARDIZATION_URL=http://192.168.12.225:8511
 ### 1. 启动Celery Worker
 
 ```bash
-celery -A celery_app worker --loglevel=info
+# 方式1: 使用启动脚本（推荐）
+./start_worker.sh
+
+# 方式2: 手动启动
+export PYTHONPATH=$PWD:$PYTHONPATH
+celery -A celery_tasks worker --loglevel=info --concurrency=4
 ```
 
 ### 2. 启动Celery Beat (定时调度器)
 
 ```bash
-celery -A celery_app beat --loglevel=info
+# 方式1: 使用启动脚本（推荐）
+./start_beat.sh
+
+# 方式2: 手动启动
+export PYTHONPATH=$PWD:$PYTHONPATH
+celery -A celery_tasks beat --loglevel=info
 ```
 
 ### 3. 启动FastAPI查询服务
 
 ```bash
+# 方式1: 使用启动脚本（推荐）
+./start_api.sh
+
+# 方式2: 手动启动
+export PYTHONPATH=$PWD:$PYTHONPATH
 python main.py
-```
 
-或使用uvicorn:
-
-```bash
+# 或使用uvicorn
+export PYTHONPATH=$PWD:$PYTHONPATH
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 

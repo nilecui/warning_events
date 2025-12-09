@@ -21,7 +21,8 @@ python test_system.py
 或手动运行:
 
 ```bash
-celery -A celery_app worker --loglevel=info --concurrency=4
+export PYTHONPATH=$PWD:$PYTHONPATH
+celery -A celery_tasks worker --loglevel=info --concurrency=4
 ```
 
 ### 终端 2: 启动Celery Beat
@@ -33,7 +34,8 @@ celery -A celery_app worker --loglevel=info --concurrency=4
 或手动运行:
 
 ```bash
-celery -A celery_app beat --loglevel=info
+export PYTHONPATH=$PWD:$PYTHONPATH
+celery -A celery_tasks beat --loglevel=info
 ```
 
 ### 终端 3: 启动FastAPI服务
@@ -45,6 +47,7 @@ celery -A celery_app beat --loglevel=info
 或手动运行:
 
 ```bash
+export PYTHONPATH=$PWD:$PYTHONPATH
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
