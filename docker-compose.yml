@@ -1,0 +1,105 @@
+version: '3.8'
+
+services:
+  # Celery Worker - 处理Kafka消息
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: warning_events_worker
+    command: celery -A celery_tasks worker --loglevel=info --concurrency=4
+    volumes:
+      - ./:/app  # 将代码目录挂载到容器中
+      - ./logs:/app/logs  # 日志目录
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+      - TZ=Asia/Shanghai
+    networks:
+      - warning_events_network
+    restart: unless-stopped
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "celery", "-A", "celery_tasks", "inspect", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Celery Beat - 定时调度
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: warning_events_beat
+    command: celery -A celery_tasks beat --loglevel=info
+    volumes:
+      - ./:/app
+      - ./logs:/app/logs
+      - ./celerybeat-schedule:/app/celerybeat-schedule  # Beat调度文件
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+      - TZ=Asia/Shanghai
+    networks:
+      - warning_events_network
+    restart: unless-stopped
+    depends_on:
+      - redis
+      - celery-worker
+
+  # FastAPI - 查询服务
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: warning_events_api
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./:/app
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+      - TZ=Asia/Shanghai
+    ports:
+      - "8000:8000"
+    networks:
+      - warning_events_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Redis - 可选的本地Redis服务（如果没有外部Redis）
+  redis:
+    image: redis:7-alpine
+    container_name: warning_events_redis
+    command: redis-server --requirepass ef89Gc0081
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - warning_events_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "ef89Gc0081", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+networks:
+  warning_events_network:
+    driver: bridge
+
+volumes:
+  redis_data:
+    driver: local

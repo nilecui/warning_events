@@ -59,7 +59,41 @@ warning_events/
 - Elasticsearch
 - 时间标准化服务 (http://192.168.12.225:8511)
 
-## 安装步骤
+## 部署方式
+
+系统支持两种部署方式：
+
+### 方式1: Docker部署（推荐）
+
+使用Docker Compose一键部署所有服务：
+
+```bash
+# 构建镜像
+docker-compose build
+
+# 启动所有服务
+docker-compose up -d
+
+# 查看服务状态
+docker-compose ps
+
+# 查看日志
+docker-compose logs -f
+```
+
+详细说明请查看：[Docker部署指南](DOCKER_DEPLOYMENT.md)
+
+**优点**：
+- 一键部署，环境隔离
+- 代码通过volume挂载，便于开发
+- 自动重启，易于管理
+- 包含健康检查
+
+### 方式2: 传统部署
+
+手动安装和运行各个组件。
+
+## 传统部署步骤
 
 ### 1. 安装Python依赖
 
@@ -181,6 +215,23 @@ GET /api/events/stats
 GET /health
 ```
 
+#### 5. 测试接口 - Kafka推送
+
+```bash
+# 推送单条测试数据到Kafka
+POST /api/test/kafka
+
+# 批量推送测试数据到Kafka（默认5条）
+POST /api/test/kafka/batch?count=10
+```
+
+#### 6. 测试接口 - ES模拟数据
+
+```bash
+# 插入模拟预警事件到ES（默认5条）
+POST /api/test/es/mock?count=10
+```
+
 ### 使用示例
 
 #### 查询今日预警事件
@@ -199,6 +250,26 @@ curl "http://localhost:8000/api/events/search?date=2025-12-09&event_type=1&page=
 
 ```bash
 curl "http://localhost:8000/api/events/search?is_related_china=1&page=1&size=10"
+```
+
+#### 测试Kafka推送
+
+```bash
+# 推送单条测试数据
+curl -X POST http://localhost:8000/api/test/kafka
+
+# 批量推送10条测试数据
+curl -X POST "http://localhost:8000/api/test/kafka/batch?count=10"
+```
+
+#### 测试ES插入
+
+```bash
+# 插入5条模拟预警事件
+curl -X POST "http://localhost:8000/api/test/es/mock?count=5"
+
+# 然后查询验证
+curl http://localhost:8000/api/events/today
 ```
 
 ## 数据流程

@@ -1,14 +1,40 @@
 # 快速开始指南
 
-## 一键测试
+## 部署方式选择
+
+### 方式1: Docker部署（推荐，最简单）
+
+```bash
+# 一键启动所有服务
+docker-compose up -d
+
+# 查看服务状态
+docker-compose ps
+
+# 查看日志
+docker-compose logs -f
+```
+
+访问 http://localhost:8000/docs 查看API文档
+
+详细说明：[Docker部署指南](DOCKER_DEPLOYMENT.md)
+
+### 方式2: 传统部署
+
+需要分别启动3个组件，适合开发调试。
+
+## 一键测试（传统部署前）
 
 运行系统测试，确保所有组件正常工作:
 
 ```bash
 python test_system.py
+
+# 或使用make命令
+make test
 ```
 
-## 启动系统
+## 启动系统（传统部署）
 
 系统需要启动3个组件。**推荐在3个终端窗口中分别运行:**
 
@@ -84,6 +110,54 @@ celery -A celery_app inspect active
 5. **地点提取** 识别地点和坐标
 6. **过滤预警** 只有is_warning=true的事件写入ES
 7. **FastAPI** 提供查询接口
+
+## 测试API接口
+
+系统提供了测试接口，用于验证功能：
+
+### 快速测试（推荐）
+
+```bash
+# 运行自动化测试脚本
+./test_api.sh
+
+# 或使用make命令
+make test-api
+```
+
+### 手动测试
+
+#### 1. 插入模拟数据到ES
+
+```bash
+# 插入5条模拟预警事件
+curl -X POST "http://localhost:8000/api/test/es/mock?count=5"
+```
+
+#### 2. 查询刚插入的数据
+
+```bash
+# 查询今日事件
+curl http://localhost:8000/api/events/today
+```
+
+#### 3. 推送测试数据到Kafka
+
+```bash
+# 推送单条测试数据
+curl -X POST http://localhost:8000/api/test/kafka
+
+# 批量推送10条
+curl -X POST "http://localhost:8000/api/test/kafka/batch?count=10"
+```
+
+等待10秒后，Celery Worker会自动消费这些消息并处理。
+
+#### 4. 查看统计信息
+
+```bash
+curl http://localhost:8000/api/events/stats
+```
 
 ## 监控日志
 
